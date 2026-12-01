@@ -7,12 +7,18 @@ services:
 
   web:
     build: .
-    command: python manage.py runserver 0.0.0.0:8000
+    # WebSocket compression stays on (Uvicorn's default) on purpose: every frame
+    # is a large, very repetitive HTML grid sent 10 times per second, so it
+    # saves far more bandwidth than the memory it costs with a few players
+    command: uvicorn config.asgi:application --host 0.0.0.0 --port 8000
     restart: unless-stopped
     volumes:
       - .:/app
     ports:
       - "8080:8000"
+    # Every WebSocket is a file descriptor (default limit: 1024 per process)
+    ulimits:
+      nofile: { soft: 65535, hard: 65535 }
     environment:
       - PYTHONUNBUFFERED=1
     stdin_open: true

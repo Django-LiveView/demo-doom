@@ -1,8 +1,8 @@
-Django==5.0.1
-django-liveview==2.3.0
-channels==4.1.0
-channels-redis==4.2.0
+Django==5.2.19
+django-liveview==2.6.2
+channels==4.3.2
+channels-redis==4.3.0
+uvicorn[standard]==0.55.0
 vizdoom==1.2.3
 numpy==1.26.3
 Pillow==10.2.0
-daphne==4.1.0

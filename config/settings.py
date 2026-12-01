@@ -13,7 +13,6 @@ DEBUG = True
 ALLOWED_HOSTS = ["*"]
 
 INSTALLED_APPS = [
-	"daphne",
 	"django.contrib.admin",
 	"django.contrib.auth",
 	"django.contrib.contenttypes",
@@ -56,12 +55,17 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
+# RedisPubSubChannelLayer: sending a frame to the group is a single PUBLISH
 CHANNEL_LAYERS = {
 	"default": {
-		"BACKEND": "channels_redis.core.RedisChannelLayer",
-		"CONFIG": {"hosts": [("redis", 6379)]},
+		"BACKEND": "channels_redis.pubsub.RedisPubSubChannelLayer",
+		"CONFIG": {"hosts": ["redis://redis:6379/0"]},
 	},
 }
+
+# Replies and broadcasts are delivered on the event loop (django-liveview 2.6+).
+# 2.6.2 is required: the game loop sends every frame from a background thread
+LIVEVIEW_ASYNC_CONSUMER = True
 
 DATABASES = {
 	"default": {
