@@ -18,8 +18,8 @@ INSTALLED_APPS = [
 	"django.contrib.contenttypes",
 	"django.contrib.sessions",
 	"django.contrib.messages",
+	"django_asgi_realtime",  # before staticfiles, for runserver
 	"django.contrib.staticfiles",
-	"channels",
 	"liveview",
 	"viewer",
 ]
@@ -55,17 +55,10 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# RedisPubSubChannelLayer: sending a frame to the group is a single PUBLISH
-CHANNEL_LAYERS = {
-	"default": {
-		"BACKEND": "channels_redis.pubsub.RedisPubSubChannelLayer",
-		"CONFIG": {"hosts": ["redis://redis:6379/0"]},
-	},
-}
-
-# Replies and broadcasts are delivered on the event loop (django-liveview 2.6+).
-# 2.6.2 is required: the game loop sends every frame from a background thread
-LIVEVIEW_ASYNC_CONSUMER = True
+# LiveView on django-asgi-realtime, without Channels. The game loop and every
+# WebSocket live in the same Uvicorn process, so the default in-memory PUBSUB
+# is enough: a frame is serialized once and pushed to every subscriber
+LIVEVIEW_TRANSPORT = "realtime"
 
 DATABASES = {
 	"default": {

@@ -27,5 +27,4 @@ http://localhost:8080
 
 ## Services
 
-- **Web**: Django application with LiveView (port 8080)
-- **Redis**: Cache and messaging for Django-LiveView (port 6379)
+- **Web**: Django application with LiveView on django-asgi-realtime and Uvicorn (port 8080), without Channels or Redis

@@ -30,7 +30,9 @@ Thumbs.db
 # Project specific
 core.*
 _vizdoom/
+_vizdoom.ini
 .ruff_cache/
 
 # Docker
 .dockerignore
+_vizdoom.ini

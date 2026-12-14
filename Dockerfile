@@ -1,29 +1,10 @@
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 ENV PYTHONUNBUFFERED=1
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install system dependencies for ViZDoom
-RUN apt-get update && apt-get install -y \
-	build-essential \
-	zlib1g-dev \
-	libsdl2-dev \
-	libjpeg-dev \
-	nasm \
-	tar \
-	libbz2-dev \
-	libgtk2.0-dev \
-	cmake \
-	git \
-	libfluidsynth-dev \
-	libgme-dev \
-	libopenal-dev \
-	timidity \
-	libwildmidi-dev \
-	libboost-all-dev \
-	liblua5.1-dev \
-	wget \
-	unzip \
+# ViZDoom ships self-contained wheels, so nothing has to be compiled
+RUN apt-get update && apt-get install -y --no-install-recommends wget \
 	&& rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

@@ -1,10 +1,4 @@
 services:
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-
   web:
     build: .
     # WebSocket compression stays on (Uvicorn's default) on purpose: every frame
@@ -23,5 +17,3 @@ services:
       - PYTHONUNBUFFERED=1
     stdin_open: true
     tty: true
-    depends_on:
-      - redis
