@@ -15,5 +15,8 @@ services:
       nofile: { soft: 65535, hard: 65535 }
     environment:
       - PYTHONUNBUFFERED=1
+      - DOOM_WIDTH=${DOOM_WIDTH:-150}
+      - DOOM_HEIGHT=${DOOM_HEIGHT:-150}
+      - DOOM_FPS=${DOOM_FPS:-10}
     stdin_open: true
     tty: true

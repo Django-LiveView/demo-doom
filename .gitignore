@@ -35,4 +35,3 @@ _vizdoom.ini
 
 # Docker
 .dockerignore
-_vizdoom.ini

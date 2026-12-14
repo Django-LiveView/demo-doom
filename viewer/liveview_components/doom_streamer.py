@@ -1,19 +1,27 @@
+import os
 import threading
 import time
 
 import numpy as np
 import vizdoom
 from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 from liveview import liveview_handler, send
 from PIL import Image
 from vizdoom import DoomGame, Mode, ScreenFormat, ScreenResolution
 
 # Global game state
+# The browser paints about 250,000 divs per second (width * height * fps).
+# Above that, frames queue up in the WebSocket and the controls lag seconds
+# behind: 150x150 at 10 fps stays within it
 game_instances = {}
 game_threads = {}
 running_games = {}
-width = 100
-height = 100
+width = int(os.environ.get("DOOM_WIDTH", 150))
+height = int(os.environ.get("DOOM_HEIGHT", 150))
+fps = int(os.environ.get("DOOM_FPS", 10))
+# The grid always takes 600px on screen
+cell_size = 600 // width
 
 
 def init_doom():
@@ -53,6 +61,7 @@ def game_loop(consumer, room):
 		return
 
 	while running_games.get(room, False):
+		frame_start = time.monotonic()
 		try:
 			if game.is_episode_finished():
 				game.new_episode()
@@ -70,24 +79,34 @@ def game_loop(consumer, room):
 				img = img.resize((width, height), Image.Resampling.NEAREST)
 				frame = np.array(img)
 
-				# Convert frame to pixel colors
-				pixels = []
-				for y in range(height):
-					for x in range(width):
-						r, g, b = frame[y, x]
-						color = f"rgb({r},{g},{b})"
-						pixels.append(color)
+				# Build the pixel divs here: looping over 40,000 cells in the
+				# template engine takes longer than a whole frame
+				pixels = mark_safe(
+					"".join(
+						[
+							f'<div style="background-color: rgb({r},{g},{b});"></div>'
+							for r, g, b in frame.reshape(-1, 3).tolist()
+						]
+					)
+				)
 
 				# Render HTML
 				html = render_to_string(
 					"doom_pixel_component.html",
-					{"pixels": pixels, "width": width, "height": height},
+					{
+						"pixels": pixels,
+						"width": width,
+						"height": height,
+						"cell_size": cell_size,
+					},
 				)
 
 				# Broadcast update to all clients
 				send(consumer, {"target": "#doom-container", "html": html}, broadcast=True)
 
-			time.sleep(0.1)  # ~10 FPS (full-frame HTML over WebSocket is heavy)
+			# Sleep only what is left of the frame budget, so processing time
+			# does not lower the frame rate
+			time.sleep(max(0, 1 / fps - (time.monotonic() - frame_start)))
 
 		except Exception as e:
 			print(f"Error in game loop: {e}")
